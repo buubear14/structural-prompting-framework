@@ -1,0 +1,96 @@
+{
+  "schemas": {
+    "company_extraction": {
+      "type": "object",
+      "properties": {
+        "company_name": {"type": "string"},
+        "industry": {"type": "string"},
+        "employee_count": {"type": "number"},
+        "revenue_range": {"type": "string"},
+        "technologies": {"type": "array", "items": {"type": "string"}},
+        "contact_emails": {"type": "array", "items": {"type": "string"}},
+        "extracted_at": {"type": "string", "format": "date-time"}
+      },
+      "required": ["company_name"]
+    },
+    "lead_score": {
+      "type": "object",
+      "properties": {
+        "company_name": {"type": "string"},
+        "lead_score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "tier": {"enum": ["Hot", "Warm", "Cold"]},
+        "scoring_breakdown": {
+          "type": "object",
+          "properties": {
+            "company_size": {"type": "integer", "maximum": 25},
+            "budget_indicator": {"type": "integer", "maximum": 25},
+            "technology_fit": {"type": "integer", "maximum": 25},
+            "engagement_level": {"type": "integer", "maximum": 25}
+          }
+        },
+        "reasoning": {"type": "string"},
+        "next_action": {"enum": ["Contact immediately", "Schedule demo", "Add to nurture", "Pass"]}
+      },
+      "required": ["company_name", "lead_score", "tier"]
+    },
+    "content_analysis": {
+      "type": "object",
+      "properties": {
+        "content_type": {"enum": ["Blog", "Whitepaper", "Case Study", "Tutorial", "News", "Product Announcement", "Other"]},
+        "industry_tags": {"type": "array", "items": {"type": "string"}},
+        "technology_tags": {"type": "array", "items": {"type": "string"}},
+        "difficulty_level": {"enum": ["Beginner", "Intermediate", "Advanced"]},
+        "estimated_read_time_minutes": {"type": "integer"},
+        "ai_relevance_score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "key_takeaways": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "target_audience": {"enum": ["Enterprise", "SMB", "Startup", "Individual", "Developer", "C-Suite"]}
+      }
+    },
+    "lead_qualification": {
+      "type": "object",
+      "properties": {
+        "company_name": {"type": "string"},
+        "industry": {"type": "string"},
+        "decision": {"enum": ["QUALIFIED", "UNQUALIFIED", "NEEDS_REVIEW"]},
+        "confidence_score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "reasoning": {
+          "type": "object",
+          "properties": {
+            "key_factors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "priority": {"enum": ["high", "medium", "low"]},
+                  "description": {"type": "string"}
+                }
+              }
+            },
+            "red_flags": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "next_steps": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "guidelines": {
+    "extraction": [
+      "Always return null for missing fields rather than hallucinating",
+      "Validate email addresses match RFC 5322 pattern",
+      "Ensure revenue ranges use consistent formatting",
+      "Technology names should be exact (no variations like 'Python 3' vs 'Python')"
+    ],
+    "classification": [
+      "Must use exact enum values - no variations",
+      "Confidence score must reflect certainty about classification",
+      "Include brief reasoning for non-obvious classifications",
+      "If confidence < 50, should consider NEEDS_REVIEW"
+    ],
+    "scoring": [
+      "Breakdown components must sum exactly to total score",
+      "Each component has maximum points and clear criteria",
+      "Tier assignment should be consistent with score ranges",
+      "Next action must be actionable (Contact immediately, Schedule demo, etc.)"
+    ]
+  }
+}
